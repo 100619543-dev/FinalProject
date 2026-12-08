@@ -9,7 +9,7 @@ class Ingredient:
         self.x = x
         self.y = y
         #Ingredients start in their whole state.
-        self.state = "whole"
+        self.state = "raw"
         #Selecting the corresponding sprite.
         self.update_sprite()
     def update_sprite(self):

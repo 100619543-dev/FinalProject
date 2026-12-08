@@ -88,4 +88,6 @@ LOWER_ZONE_MAX_ROW = 7
 
 HUD_HEARTS = 3
 
+#FPS Constant
+FPS = 30
 

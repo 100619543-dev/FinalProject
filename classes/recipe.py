@@ -21,11 +21,11 @@ GAZPACHO = Recipe(
 )
 TORTILLA = Recipe(
     "tortilla",
-    ["potato_chopped", "onion_chopped", "egg"],
+    ["potato_chopped", "onion_chopped", "egg_raw"],
     "pan"
 )
 HUEVOS_ROTOS = Recipe(
     "huevos_rotos",
-    ["potato_chopped", "egg", "chorizo_chopped"],
+    ["potato_chopped", "egg_raw", "chorizo_chopped"],
     "pan"
 )
