@@ -2,7 +2,7 @@ import pyxel
 from settings import SPRITE_WIDTH, SPRITE_HEIGHT, SPRITES
 class Dish:
 #Represents a dish in the kitchen
-    def __init__(self, x, y, state="empty"):
+    def __init__(self, x, y, state="empty_dish"):
         #Position of the dish
         self.x = x
         self.y = y

@@ -10,7 +10,7 @@ BOARD_HEIGHT = 32
 KITCHEN_COLUMNS = 12
 KITCHEN_ROWS = 9
 DISPLAY_SCALE = 3 #To scale the game window
-#Initialise the initial values of the game
+#Initialize the initial values of the game
 INITIAL_LEVEL = 1
 INITIAL_SCORE = 0
 INITIAL_FAILURES = 0
@@ -88,4 +88,6 @@ LOWER_ZONE_MAX_ROW = 7
 
 HUD_HEARTS = 3
 
+#FPS Constant
+FPS = 30
 

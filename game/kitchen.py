@@ -9,7 +9,8 @@ from settings import (
     UPPER_ZONE_MIN_ROW,
     UPPER_ZONE_MAX_ROW,
     LOWER_ZONE_MIN_ROW,
-    LOWER_ZONE_MAX_ROW
+    LOWER_ZONE_MAX_ROW,
+    BOARD_HEIGHT,
 )
 class Kitchen:
 #Stores the kitchen layout and how the chefs can move through it
@@ -58,7 +59,7 @@ class Kitchen:
         if x < 0 or x + SPRITE_WIDTH > KITCHEN_COLUMNS * TILE_SIZE:
             return False
         #Check vertical screen boundaries
-        if y < 32 or y + SPRITE_HEIGHT > 32 + KITCHEN_ROWS * TILE_SIZE:
+        if y < BOARD_HEIGHT or y + SPRITE_HEIGHT > BOARD_HEIGHT + KITCHEN_ROWS * TILE_SIZE:
             return False
         #Select the allowed rows
         if zone == "upper":
@@ -73,8 +74,8 @@ class Kitchen:
         left_column = int(x // TILE_SIZE)
         right_column = int((x + SPRITE_WIDTH - 1) // TILE_SIZE)
 
-        top_row = int((y - 32) // TILE_SIZE)
-        bottom_row = int((y + SPRITE_HEIGHT - 1 - 32) // TILE_SIZE)
+        top_row = int((y - BOARD_HEIGHT) // TILE_SIZE)
+        bottom_row = int((y + SPRITE_HEIGHT - 1 - BOARD_HEIGHT) // TILE_SIZE)
         #Check  boundaries
         if top_row < min_row or bottom_row > max_row:
             return False
@@ -97,7 +98,7 @@ class Kitchen:
                 sprite_u, sprite_v = SPRITES[tile]
 
                 x = column * TILE_SIZE
-                y = 32 + row * TILE_SIZE
+                y = BOARD_HEIGHT + row * TILE_SIZE
 
                 pyxel.blt(
                     x,

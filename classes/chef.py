@@ -7,7 +7,7 @@ from settings import (
     PLAYER_SPRINT_SPEED
 )
 class Chef:
-   #Each one represents a chef controlled by the user, with it's movement
+   #Each one represents a chef controlled by the user, with its movement
     def __init__(self, player_id, x, y, zone):
         #Player identification.
         self.player_id = player_id

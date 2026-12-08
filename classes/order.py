@@ -1,4 +1,5 @@
 import pyxel
+from settings import FPS
 class Order:
 #Represents a customers order
     def __init__(self, recipe, time_limit):
@@ -17,7 +18,7 @@ class Order:
         if self.active and not self.completed:
             self.elapsed_time += 1
             #Check whether the order has expired
-            if self.elapsed_time >= self.time_limit:
+            if self.elapsed_time >= self.time_limit * FPS:
                 self.active = False
     def complete(self):
     #Marks the order as completed if it has been completed
@@ -26,4 +27,4 @@ class Order:
             self.active = False
     def get_remaining_time(self):
         #Gives the remaining time for the order
-        return max(0, self.time_limit - self.elapsed_time)
+        return max(0, self.time_limit - self.elapsed_time / FPS)

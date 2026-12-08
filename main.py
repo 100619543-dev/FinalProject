@@ -1,5 +1,6 @@
 import pyxel
-
+from classes.order import Order
+from classes.recipe import GAZPACHO, TORTILLA, HUEVOS_ROTOS
 from settings import (
     SCREEN_WIDTH,
     SCREEN_HEIGHT,
@@ -9,7 +10,11 @@ from settings import (
     SERVICE_DURATION,
     ASSET_PATH,
     SPRITES,
-    HUD_HEARTS
+    HUD_HEARTS,
+    FPS,
+    SPRITE_HEIGHT,
+    SPRITE_WIDTH,
+    BOARD_HEIGHT,
 )
 from classes.chef import Chef
 from game.kitchen import Kitchen
@@ -33,8 +38,10 @@ class Game:
         self.score = INITIAL_SCORE
         self.failures = INITIAL_FAILURES
         self.remaining_time = SERVICE_DURATION
+        self.state = "playing"
         #Basic data structure for  orders.
         self.orders = []
+
         #Counter used to update the timer
         self.frame_counter = 0
         #Start the game
@@ -44,10 +51,13 @@ class Game:
         #Update both chefs
         self.chef1.update(self.kitchen)
         self.chef2.update(self.kitchen)
-        #Update the  timer
+        #Update all active orders
+        for order in self.orders:
+            order.update()
+        # Update the  timer
         if self.remaining_time > 0:
             self.frame_counter += 1
-            if self.frame_counter >= 30:
+            if self.frame_counter >= FPS:
                 self.remaining_time -= 1
                 self.frame_counter = 0
 
@@ -66,7 +76,7 @@ class Game:
 
     def draw_service_board(self):
         #Draws the boards background
-        pyxel.rect(0, 0, SCREEN_WIDTH, 32, 1)
+        pyxel.rect(0, 0, SCREEN_WIDTH, BOARD_HEIGHT, 1)
         #Calculate minutes and seconds
         minutes = self.remaining_time // 60
         seconds = self.remaining_time % 60
@@ -80,7 +90,7 @@ class Game:
             43, 13, 0,
             SPRITES["small_coin"][0],
             SPRITES["small_coin"][1],
-            16, 16
+            SPRITE_WIDTH, SPRITE_HEIGHT
         )
         pyxel.text(62, 19, str(self.score), 7)
         #Draw each failure as a hearts
@@ -96,8 +106,8 @@ class Game:
                 0,
                 heart_sprite[0],
                 heart_sprite[1],
-                16,
-                16
+                SPRITE_WIDTH,
+                SPRITE_HEIGHT,
             )
         #Draw timer icon and remaining time
         pyxel.text(158, 4, "TIME", 7)
