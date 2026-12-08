@@ -1,4 +1,4 @@
-#Service Rush - Game Settings
+#Service Rush, Game Settings
 #Total dimensions of the games window (in pixels)
 SCREEN_WIDTH = 192
 SCREEN_HEIGHT = 176
@@ -76,4 +76,16 @@ SPRITES = {
     "detailed_coin": (64, 48)
 }
 ASSET_PATH = "assets/sprites.pyxres"
+
+#Sprint 2, movement:
+PLAYER_SPEED = 2
+PLAYER_SPRINT_SPEED = 3
+#Chef movement zones
+UPPER_ZONE_MIN_ROW = 1
+UPPER_ZONE_MAX_ROW = 3
+LOWER_ZONE_MIN_ROW = 5
+LOWER_ZONE_MAX_ROW = 7
+
+HUD_HEARTS = 3
+
 

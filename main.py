@@ -1,4 +1,3 @@
-
 import pyxel
 
 from settings import (
@@ -8,7 +7,9 @@ from settings import (
     INITIAL_SCORE,
     INITIAL_FAILURES,
     SERVICE_DURATION,
-    ASSET_PATH
+    ASSET_PATH,
+    SPRITES,
+    HUD_HEARTS
 )
 from classes.chef import Chef
 from game.kitchen import Kitchen
@@ -22,8 +23,7 @@ class Game:
             title="Service Rush",
             display_scale=DISPLAY_SCALE,
         )
-
-    #Load sprites
+#Load sprites
         pyxel.load(ASSET_PATH)
         #Create the kitchen and the chefs
         self.kitchen = Kitchen()
@@ -39,14 +39,18 @@ class Game:
         self.frame_counter = 0
         #Start the game
         pyxel.run(self.update, self.draw)
+
     def update(self):
-        #Update the service timer
+        #Update both chefs
+        self.chef1.update(self.kitchen)
+        self.chef2.update(self.kitchen)
+        #Update the  timer
         if self.remaining_time > 0:
             self.frame_counter += 1
-            #Pyxel runs at 30 frames per second:
             if self.frame_counter >= 30:
                 self.remaining_time -= 1
                 self.frame_counter = 0
+
     def draw(self):
     #Draws all of the game elements
         #Clear the screen
@@ -59,25 +63,53 @@ class Game:
         #Draw the service board
         self.draw_service_board()
 
+
     def draw_service_board(self):
-        #Background of the service board.
+        #Draws the boards background
         pyxel.rect(0, 0, SCREEN_WIDTH, 32, 1)
-        #Calculate minutes and seconds.
+        #Calculate minutes and seconds
         minutes = self.remaining_time // 60
         seconds = self.remaining_time % 60
         timer_text = f"{minutes:02d}:{seconds:02d}"
         #Draw orders.
-        pyxel.text(6, 5, "ORDERS", 7)
-        pyxel.text(6, 19, str(len(self.orders)), 7)
-        #Draw score.
-        pyxel.text(55, 5, "SCORE", 7)
-        pyxel.text(55, 19, str(self.score), 7)
-        #Draw failures.
-        pyxel.text(100, 5, "FAILURES", 7)
-        pyxel.text(100, 19, str(self.failures), 7)
-        #Draw timer.
-        pyxel.text(157, 5, "TIME", 7)
-        pyxel.text(157, 19, timer_text, 7)
-# Create and start the game.
+        pyxel.text(4, 4, "ORDERS", 7)
+        pyxel.text(4, 19, str(len(self.orders)), 7)
+        #Draw score label and coin sprite.
+        pyxel.text(43, 4, "SCORE", 7)
+        pyxel.blt(
+            43, 13, 0,
+            SPRITES["small_coin"][0],
+            SPRITES["small_coin"][1],
+            16, 16
+        )
+        pyxel.text(62, 19, str(self.score), 7)
+        #Draw each failure as a hearts
+        pyxel.text(99, 4, "LIVES", 7)
+        for i in range(HUD_HEARTS):
+            if i < self.failures:
+                heart_sprite = SPRITES["empty_heart"]
+            else:
+                heart_sprite = SPRITES["heart"]
+            pyxel.blt(
+                99 + i * 16,
+                13,
+                0,
+                heart_sprite[0],
+                heart_sprite[1],
+                16,
+                16
+            )
+        #Draw timer icon and remaining time
+        pyxel.text(158, 4, "TIME", 7)
+        clock_sprite = SPRITES["clock"]
+        pyxel.blt(
+            157, 13, 0,
+            clock_sprite[0],
+            clock_sprite[1],
+            16, 16
+        )
+        pyxel.text(173, 19, timer_text, 7)
+
+#Creates and starts the game
 Game()
 
