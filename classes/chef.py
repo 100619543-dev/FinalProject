@@ -24,6 +24,7 @@ class Chef:
         self.zone = zone
         # Object carried by the chef.
         self.held_item = None
+        self._action_was_pressed = False
         # Select the correct sprite column.
         if self.player_id == 1:
             self.sprite_u = SPRITES["chef1"][0]
@@ -49,7 +50,6 @@ class Chef:
         dy = 0
         # Select controls for each player
         if self.player_id == 1:
-            #Chef 1: WASD
             if pyxel.btn(pyxel.KEY_W):
                 dy -= 1
             if pyxel.btn(pyxel.KEY_S):
@@ -58,11 +58,10 @@ class Chef:
                 dx -= 1
             if pyxel.btn(pyxel.KEY_D):
                 dx += 1
-            action_key = pyxel.btn(pyxel.KEY_LSHIFT)
-            sprint_key = pyxel.btn(pyxel.KEY_LCTRL)
+            action_pressed = pyxel.btn(pyxel.KEY_LSHIFT)
+            sprint_pressed = pyxel.btn(pyxel.KEY_LCTRL)
 
         else:
-            #Chef 2: Arrow keys
             if pyxel.btn(pyxel.KEY_UP):
                 dy -= 1
             if pyxel.btn(pyxel.KEY_DOWN):
@@ -71,10 +70,10 @@ class Chef:
                 dx -= 1
             if pyxel.btn(pyxel.KEY_RIGHT):
                 dx += 1
-            action_key = pyxel.btn(pyxel.KEY_RSHIFT)
-            sprint_key = pyxel.btn(pyxel.KEY_RCTRL)
+            action_pressed = pyxel.btn(pyxel.KEY_RSHIFT)
+            sprint_pressed = pyxel.btn(pyxel.KEY_RCTRL)
 
-        if pyxel.btn(sprint_key):
+        if sprint_pressed:
             self.speed = PLAYER_SPRINT_SPEED
         else:
             self.speed = PLAYER_SPEED
@@ -107,8 +106,10 @@ class Chef:
             self.y = new_y
 
         # Trigger once the key is pressed and not on every frame
-        if pyxel.btnp(action_key):
+        if action_pressed and not self._action_was_pressed:
             kitchen.interact(self)
+
+        self._action_was_pressed = action_pressed
 
     #Draws the chef and the dish being carried
     def draw(self):
@@ -121,8 +122,6 @@ class Chef:
             SPRITE_WIDTH,
             SPRITE_HEIGHT
         )
-
-        #Draws the carried dish
         if self.held_item is not None:
             self.held_item.x = int(self.x)
             self.held_item.y = int(self.y)

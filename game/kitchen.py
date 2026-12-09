@@ -59,16 +59,13 @@ class Kitchen:
 
         #Verifies the dimensions of the layout.
         assert len(self.layout) == KITCHEN_ROWS
-
         for row in self.layout:
             assert len(row) == KITCHEN_COLUMNS
-        #Creates all the stations.
+        #Creates a Station object for every station in the kitchen.
         self.stations = {}
-
         for row in range(KITCHEN_ROWS):
             for column in range(KITCHEN_COLUMNS):
                 tile = self.layout[row][column]
-
                 if tile != "floor" and tile != "wall":
                     self.stations[(column, row)] = Station(
                         tile,
@@ -125,11 +122,12 @@ class Kitchen:
         dx, dy = offsets[chef.direction]
         center_x = chef.x + SPRITE_WIDTH / 2
         center_y = chef.y + SPRITE_HEIGHT / 2
-        target_x = center_x + dx * TILE_SIZE
-        target_y = center_y + dy * TILE_SIZE
-        column = int(target_x // TILE_SIZE)
-        row = int((target_y - BOARD_HEIGHT)// TILE_SIZE)
-
+        column = int(
+            (center_x + dx * TILE_SIZE) // TILE_SIZE
+        )
+        row = int(
+            (center_y + dy * TILE_SIZE - BOARD_HEIGHT) // TILE_SIZE
+        )
         return self.stations.get((column, row))
 
     def interact(self, chef):
@@ -143,24 +141,19 @@ class Kitchen:
         if carried is None:
             if kind == "dish_stack" and chef.player_id == 2:
                 chef.held_item = Dish()
-                return
             # Allows a chef to pick up a dish from a station.
-            if isinstance(station.item, Dish):
+            elif isinstance(station.item, Dish):
                 chef.held_item = station.item
                 station.item = None
-                return
-
             return
-
         # The chefs can only interact with ingredients when carrying a dish.
         if not isinstance(carried, Dish):
             return
         # Takes a preparation out of the blender or pan using a dish.
-        if kind in ("blender", "pan"):
-            if carried.is_empty and station.item is not None:
+        if kind in ("blender", "pan") and carried.is_empty:
+            if station.item is not None:
                 carried.ingredients = station.item["ingredients"]
                 carried.finished_recipe = station.item["recipe"]
-
                 station.item = None
                 station.turn_off()
 
@@ -175,18 +168,17 @@ class Kitchen:
         }
 
         #Adds one raw ingredient to the dish.
-        if kind in drawer_names:
-            if carried.finished_recipe is None:
-                ingredient = Ingredient(drawer_names[kind])
-                carried.add_ingredient(ingredient)
+        if kind in drawer_names and carried.finished_recipe is None:
+
+            carried.add_ingredient(
+                Ingredient(drawer_names[kind])
+            )
 
             return
-
         #Chops the ingredients that need to be chopped.
-        if kind == "cutting_table":
+        if kind == "cutting_table" and carried.ingredients:
             for ingredient in carried.ingredients:
                 ingredient.chop()
-
             return
 
         #Allows chefs to leave a dish on a worktop or exchange counter.
@@ -194,12 +186,11 @@ class Kitchen:
             if station.item is None:
                 station.item = carried
                 chef.held_item = None
-
             return
 
         #Processes the ingredients using the blender or the pan.
-        if kind in ("blender", "pan"):
-            if carried.ingredients and station.item is None:
+        if kind in ("blender", "pan") and carried.ingredients:
+            if station.item is None:
                 # Checks whether the ingredients match a recipe.
                 recipe = find_recipe(carried.ingredients, kind)
                 processed = [
@@ -222,7 +213,6 @@ class Kitchen:
                 #Empties the chef's dish.
                 carried.ingredients.clear()
                 carried.finished_recipe = None
-
                 #Turns on the equipment.
                 station.turn_on()
 
@@ -232,20 +222,22 @@ class Kitchen:
         #Draws the kitchen tiles.
         for row in range(KITCHEN_ROWS):
             for column in range(KITCHEN_COLUMNS):
+
                 tile = self.layout[row][column]
-                if tile in ("floor", "wall"):
-                    u, v = SPRITES[tile]
-                    x = column * TILE_SIZE
-                    y = BOARD_HEIGHT + row * TILE_SIZE
-                    pyxel.blt(
-                        x,
-                        y,
-                        0,
-                        u,
-                        v,
-                        SPRITE_WIDTH,
-                        SPRITE_HEIGHT
-                    )
+                u, v = SPRITES[tile]
+
+                x = column * TILE_SIZE
+                y = BOARD_HEIGHT + row * TILE_SIZE
+
+                pyxel.blt(
+                    x,
+                    y,
+                    0,
+                    u,
+                    v,
+                    SPRITE_WIDTH,
+                    SPRITE_HEIGHT
+                )
 
         #Draws all stations using their current sprite and state.
         for station in self.stations.values():
@@ -266,6 +258,7 @@ class Kitchen:
 
                 #Displays the finished recipe when it exists.
                 if station.item["recipe"] is not None:
+
                     recipe_name = station.item["recipe"]
 
                     if recipe_name in SPRITES:
@@ -288,7 +281,7 @@ class Kitchen:
                         station.item["ingredients"][:3]
                     ):
 
-                        key = ingredient.get_sprite_key()
+                        key = f"{ingredient.name}_{ingredient.state}"
 
                         if key in SPRITES:
                             u, v = SPRITES[key]
