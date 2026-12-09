@@ -1,37 +1,43 @@
 import pyxel
 from settings import SPRITE_WIDTH, SPRITE_HEIGHT, SPRITES
+
 class Ingredient:
+
 #Represents an ingredient in the kitchen, each of them has a name, a state, and a preparation
-    def __init__(self, name, x, y):
+    def __init__(self, name, x=0, y=0, state="raw"):
         #Ingredient identity.
         self.name = name
         #Position on the screen.
         self.x = x
         self.y = y
         #Ingredients start in their whole state.
-        self.state = "raw"
-        #Selecting the corresponding sprite.
-        self.update_sprite()
-    def update_sprite(self):
-    #Selects the sprite according to the ingredient's name and current state.
-        sprite_key = f"{self.name}_{self.state}"
-        #Check that the sprite exists.
-        if sprite_key not in SPRITES:
-            raise ValueError(f"Sprite not found: {sprite_key}")
-        self.sprite_u, self.sprite_v = SPRITES[sprite_key]
+        self.state = state
+
+
     def chop(self):
-        #Changes the ingredient from whole to chopped.
-        if self.name != "egg":
+    #Chops the ingredients that require chopping (eggs don't change)
+        if self.name != "egg" and self.state == "raw":
             self.state = "chopped"
-            self.update_sprite()
+
+
+    def process(self, equipment):
+    #Applies the equipment process
+        if equipment == "blender":
+            self.state = "blended"
+        elif equipment == "pan":
+            self.state = "cooked"
+
     def draw(self):
     #Draws the ingredient on the screen.
-        pyxel.blt(
-            self.x,
-            self.y,
-            0,
-            self.sprite_u,
-            self.sprite_v,
-            SPRITE_WIDTH,
-            SPRITE_HEIGHT
-        )
+        key = f"{self.name}_{self.state}"
+        if key in SPRITES:
+            u, v = SPRITES[key]
+            pyxel.blt(
+                int(self.x),
+                int(self.y),
+                0,
+                u,
+                v,
+                SPRITE_WIDTH,
+                SPRITE_HEIGHT
+            )

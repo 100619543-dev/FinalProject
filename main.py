@@ -1,6 +1,5 @@
 import pyxel
 from classes.order import Order
-from classes.recipe import GAZPACHO, TORTILLA, HUEVOS_ROTOS
 from settings import (
     SCREEN_WIDTH,
     SCREEN_HEIGHT,
@@ -16,6 +15,7 @@ from settings import (
     SPRITE_WIDTH,
     BOARD_HEIGHT,
 )
+from classes.recipe import GAZPACHO, TORTILLA, HUEVOS_ROTOS
 from classes.chef import Chef
 from game.kitchen import Kitchen
 class Game:
