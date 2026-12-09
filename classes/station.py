@@ -36,7 +36,7 @@ class Station:
         self.update_sprite()
 
     def turn_off(self):
-        #Turns of the station
+        #Turns off the station
         self.state = "off"
         self.update_sprite()
 

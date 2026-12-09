@@ -62,7 +62,7 @@ class Game:
                 self.frame_counter = 0
 
     def draw(self):
-    #Draws all of the game elements
+    #Draws all game elements
         #Clear the screen
         pyxel.cls(0)
         #Draw the kitchen
