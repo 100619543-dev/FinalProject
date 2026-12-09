@@ -41,6 +41,7 @@ class Station:
         self.update_sprite()
 
     def draw(self):
+        TRANSPARENT_COLOR = 11
         #Draws station on the screen
         pyxel.blt(
             self.x,
@@ -49,5 +50,6 @@ class Station:
             self.sprite_u,
             self.sprite_v,
             SPRITE_WIDTH,
-            SPRITE_HEIGHT
+            SPRITE_HEIGHT,
+            TRANSPARENT_COLOR
         )

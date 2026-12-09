@@ -181,17 +181,32 @@ class Kitchen:
                 ingredient.chop()
             return
 
-        #Allows chefs to leave a dish on a worktop or exchange counter.
+        # Allows chefs to leave a dish or transfer ingredients to another dish on a worktop/exchange.
         if kind in ("worktop", "exchange"):
             if station.item is None:
                 station.item = carried
                 chef.held_item = None
+            elif isinstance(station.item, Dish) and carried.is_full:
+                carried.empty_into(station.item)
             return
 
-        #Processes the ingredients using the blender or the pan.
+        # Allows chefs to leave a dish or transfer ingredients to another dish on a worktop/exchange.
+        if kind in ("worktop", "exchange"):
+            if station.item is None:
+                station.item = carried
+                chef.held_item = None
+            elif isinstance(station.item, Dish) and carried.is_full:
+                carried.empty_into(station.item)
+            return
+
+        # Allows throwing food into the bin without losing the dish.
+        if kind == "bin" and carried.is_full:
+            carried.clear()
+            return
+
+        # Processes the ingredients using the blender or the pan.
         if kind in ("blender", "pan") and carried.ingredients:
             if station.item is None:
-                # Checks whether the ingredients match a recipe.
                 recipe = find_recipe(carried.ingredients, kind)
                 processed = [
                     Ingredient(
@@ -200,44 +215,35 @@ class Kitchen:
                     )
                     for ingredient in carried.ingredients
                 ]
-                #If there is no matching recipe, processes the ingredients.
                 if recipe is None:
                     for ingredient in processed:
                         ingredient.process(kind)
 
-                # Stores the preparation in the equipment.
                 station.item = {
                     "ingredients": processed,
-                    "recipe": recipe.name if recipe is not None else None
+                    "recipe": recipe.name if recipe is not None else "failed_dish"
                 }
-                #Empties the chef's dish.
                 carried.ingredients.clear()
                 carried.finished_recipe = None
-                #Turns on the equipment.
                 station.turn_on()
-
             return
 
     def draw(self):
+        TRANSPARENT_COLOR = 11
+
         #Draws the kitchen tiles.
         for row in range(KITCHEN_ROWS):
             for column in range(KITCHEN_COLUMNS):
-
                 tile = self.layout[row][column]
-                u, v = SPRITES[tile]
-
+                base_tile = "floor" if tile == "floor" else ("wall" if row == 4 else "worktop")
+                bu, bv = SPRITES[base_tile]
                 x = column * TILE_SIZE
                 y = BOARD_HEIGHT + row * TILE_SIZE
+                pyxel.blt(x, y, 0, bu, bv, SPRITE_WIDTH, SPRITE_HEIGHT)
 
-                pyxel.blt(
-                    x,
-                    y,
-                    0,
-                    u,
-                    v,
-                    SPRITE_WIDTH,
-                    SPRITE_HEIGHT
-                )
+                if tile != base_tile:
+                    u, v = SPRITES[tile]
+                    pyxel.blt(x, y, 0, u, v, SPRITE_WIDTH, SPRITE_HEIGHT, TRANSPARENT_COLOR)
 
         #Draws all stations using their current sprite and state.
         for station in self.stations.values():
@@ -245,53 +251,25 @@ class Kitchen:
 
             #Draws dishes placed on stations.
             if isinstance(station.item, Dish):
-
                 station.item.x = station.x
                 station.item.y = station.y
                 station.item.draw()
 
             #Draws the contents of the blender or pan.
             elif (
-                station.station_type in ("blender", "pan")
-                and station.item is not None
+                    station.station_type in ("blender", "pan")
+                    and station.item is not None
             ):
-
-                #Displays the finished recipe when it exists.
-                if station.item["recipe"] is not None:
-
-                    recipe_name = station.item["recipe"]
-
-                    if recipe_name in SPRITES:
-                        u, v = SPRITES[recipe_name]
-
-                        pyxel.blt(
-                            station.x,
-                            station.y,
-                            0,
-                            u,
-                            v,
-                            SPRITE_WIDTH,
-                            SPRITE_HEIGHT
-                        )
-
-                #Otherwise, displays the processed ingredients.
-                else:
-
-                    for index, ingredient in enumerate(
-                        station.item["ingredients"][:3]
-                    ):
-
-                        key = f"{ingredient.name}_{ingredient.state}"
-
-                        if key in SPRITES:
-                            u, v = SPRITES[key]
-
-                            pyxel.blt(
-                                station.x + (index % 2) * 7,
-                                station.y + (index // 2) * 7,
-                                0,
-                                u,
-                                v,
-                                8,
-                                8
-                            )
+                recipe_name = station.item["recipe"]
+                if recipe_name in SPRITES:
+                    u, v = SPRITES[recipe_name]
+                    pyxel.blt(
+                        station.x,
+                        station.y,
+                        0,
+                        u,
+                        v,
+                        SPRITE_WIDTH,
+                        SPRITE_HEIGHT,
+                        TRANSPARENT_COLOR
+                    )

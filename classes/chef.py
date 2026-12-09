@@ -113,6 +113,7 @@ class Chef:
 
     #Draws the chef and the dish being carried
     def draw(self):
+        TRANSPARENT_COLOR = 11
         pyxel.blt(
             int(self.x),
             int(self.y),
@@ -120,9 +121,11 @@ class Chef:
             self.sprite_u,
             self.sprite_v,
             SPRITE_WIDTH,
-            SPRITE_HEIGHT
+            SPRITE_HEIGHT,
+            TRANSPARENT_COLOR
         )
         if self.held_item is not None:
+            #Draws the dish lower
             self.held_item.x = int(self.x)
-            self.held_item.y = int(self.y)
+            self.held_item.y = int(self.y) + 4
             self.held_item.draw()

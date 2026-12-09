@@ -44,13 +44,11 @@ class Dish:
         self.finished_recipe = recipe_name
 
     def draw(self):
-        #Draws the dish on the screen and its ingredient or preparation when possible
+        TRANSPARENT_COLOR = 11
 
         #Selects the sprite of the finished recipe if the dish contains it
         if self.finished_recipe is not None and self.finished_recipe in SPRITES:
             sprite = SPRITES[self.finished_recipe]
-
-        #Uses empty dish sprite as the base for the ingredients
         else:
             sprite = SPRITES["empty_dish"]
 
@@ -62,25 +60,27 @@ class Dish:
             sprite[0],
             sprite[1],
             SPRITE_WIDTH,
-            SPRITE_HEIGHT
+            SPRITE_HEIGHT,
+            TRANSPARENT_COLOR
         )
-        #If the dish is not a finished recipe, it draws its ingredients
+
+        #If the dish is not a finished recipe, it draws its ingredients without drawer background
         if self.finished_recipe is None:
-            #Draws at most 3 ingredients in the dish
             for index, ingredient in enumerate(self.ingredients[:3]):
-                key = f"{ingredient.name}_{ingredient.state}"
-                if key not in SPRITES:
+                if ingredient.state == "chopped":
                     key = f"{ingredient.name}_chopped"
-                if key not in SPRITES:
-                    key = f"{ingredient.name}_raw"
+                else:
+                    key = f"{ingredient.name}_whole"
+
                 if key in SPRITES:
                     u, v = SPRITES[key]
                     pyxel.blt(
-                        int(self.x + (index % 2) * 7),
-                        int(self.y + (index // 2) * 6),
+                        int(self.x + (index - 1) * 3),
+                        int(self.y - 2),
                         0,
                         u,
                         v,
-                        8,
-                        8
+                        SPRITE_WIDTH,
+                        SPRITE_HEIGHT,
+                        TRANSPARENT_COLOR
                     )
