@@ -43,8 +43,36 @@ class Dish:
         self.ingredients.clear()
         self.finished_recipe = recipe_name
 
+    def _draw_ingredients(self, x, y, small=False):
+        #Draws the ingredients over the dish.
+        for index, ingredient in enumerate(self.ingredients[:3]):
+            key = ingredient.get_sprite_key()
+            if key not in SPRITES:
+                continue
+
+            u, v = SPRITES[key]
+
+            if small:
+                ingredient_x = x + 8 + (index % 2) * 3
+                ingredient_y = y + 8 + (index // 2) * 3
+                size = 4
+            else:
+                ingredient_x = x + (index % 2) * 7
+                ingredient_y = y + (index // 2) * 6
+                size = 8
+
+            pyxel.blt(
+                int(ingredient_x),
+                int(ingredient_y),
+                0,
+                u,
+                v,
+                size,
+                size
+            )
+
     def draw(self):
-        #Draws the dish on the screen and its ingredient or preparation when possible
+        #Draws the dish on the station and its ingredient or preparation when possible
 
         #Selects the sprite of the finished recipe if the dish contains it
         if self.finished_recipe is not None and self.finished_recipe in SPRITES:
@@ -66,21 +94,26 @@ class Dish:
         )
         #If the dish is not a finished recipe, it draws its ingredients
         if self.finished_recipe is None:
-            #Draws at most 3 ingredients in the dish
-            for index, ingredient in enumerate(self.ingredients[:3]):
-                key = f"{ingredient.name}_{ingredient.state}"
-                if key not in SPRITES:
-                    key = f"{ingredient.name}_chopped"
-                if key not in SPRITES:
-                    key = f"{ingredient.name}_raw"
-                if key in SPRITES:
-                    u, v = SPRITES[key]
-                    pyxel.blt(
-                        int(self.x + (index % 2) * 7),
-                        int(self.y + (index // 2) * 6),
-                        0,
-                        u,
-                        v,
-                        8,
-                        8
-                    )
+            self._draw_ingredients(self.x, self.y)
+
+
+def draw_held(self):
+    #Draws a smaller dish so that the chef remains visible.
+
+    if self.finished_recipe is not None and self.finished_recipe in SPRITES:
+        sprite = SPRITES[self.finished_recipe]
+    else:
+        sprite = SPRITES["empty_dish"]
+
+    pyxel.blt(
+        int(self.x),
+        int(self.y),
+        0,
+        sprite[0],
+        sprite[1],
+        8,
+        8
+    )
+
+    if self.finished_recipe is None:
+        self._draw_ingredients(self.x, self.y, small=True)

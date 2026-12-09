@@ -27,9 +27,24 @@ class Ingredient:
         elif equipment == "pan":
             self.state = "cooked"
 
+    def get_sprite_key(self):
+        #Converts the ingredient state into the correct sprite name.
+        if self.state == "raw":
+            return f"{self.name}_whole"
+
+        key = f"{self.name}_{self.state}"
+        if key in SPRITES:
+            return key
+        #For states without a specific sprite.
+        chopped_key = f"{self.name}_chopped"
+        if chopped_key in SPRITES:
+            return chopped_key
+
+        return f"{self.name}_whole"
+
     def draw(self):
     #Draws the ingredient on the screen.
-        key = f"{self.name}_{self.state}"
+        key = self.get_sprite_key()
         if key in SPRITES:
             u, v = SPRITES[key]
             pyxel.blt(
