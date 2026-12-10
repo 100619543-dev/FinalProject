@@ -79,7 +79,6 @@ ASSET_PATH = "assets/sprites.pyxres"
 
 #Sprint 2, movement:
 PLAYER_SPEED = 2
-PLAYER_SPRINT_SPEED = 3
 #Chef movement zones
 UPPER_ZONE_MIN_ROW = 1
 UPPER_ZONE_MAX_ROW = 3

@@ -4,7 +4,6 @@ from settings import (
     SPRITE_HEIGHT,
     SPRITES,
     PLAYER_SPEED,
-    PLAYER_SPRINT_SPEED
 )
 
 
@@ -59,7 +58,6 @@ class Chef:
             if pyxel.btn(pyxel.KEY_D):
                 dx += 1
             action_pressed = pyxel.btn(pyxel.KEY_LSHIFT)
-            sprint_pressed = pyxel.btn(pyxel.KEY_LCTRL)
 
         else:
             if pyxel.btn(pyxel.KEY_UP):
@@ -71,14 +69,8 @@ class Chef:
             if pyxel.btn(pyxel.KEY_RIGHT):
                 dx += 1
             action_pressed = pyxel.btn(pyxel.KEY_RSHIFT)
-            sprint_pressed = pyxel.btn(pyxel.KEY_RCTRL)
 
-        if sprint_pressed:
-            self.speed = PLAYER_SPRINT_SPEED
-        else:
-            self.speed = PLAYER_SPEED
-
-        # Update the direction
+        #Update the direction
         if dx != 0 or dy != 0:
 
             if abs(dx) > abs(dy):
@@ -88,7 +80,7 @@ class Chef:
 
             self.update_sprite()
 
-        # Normalize diagonal movement
+        #Normalize diagonal movement
         if dx != 0 and dy != 0:
             dx *= 0.7071
             dy *= 0.7071
