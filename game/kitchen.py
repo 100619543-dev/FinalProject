@@ -78,6 +78,15 @@ class Kitchen:
         #Stores the result of the last delivery
         self.last_delivery_result = None
 
+    def reset(self):
+        #Clears all items from stations and turns off equipment
+        for station in self.stations.values():
+            station.item = None
+            if station.station_type in ("blender", "pan"):
+                station.turn_off()
+        self.orders.clear()
+        self.last_delivery_result = None
+
     def can_move(self, x, y, zone):
         #Checks horizontal screen boundaries.
         if x < 0 or x + SPRITE_WIDTH > KITCHEN_COLUMNS * TILE_SIZE:

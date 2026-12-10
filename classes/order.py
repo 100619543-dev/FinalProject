@@ -1,5 +1,5 @@
 import pyxel
-from settings import FPS
+from settings import FPS, SPRITES, SPRITE_WIDTH, SPRITE_HEIGHT
 class Order:
 #Represents a customers order
     def __init__(self, recipe, time_limit):
@@ -13,6 +13,8 @@ class Order:
         self.completed = False
         #An order starts as active
         self.active = True
+        self.penalized = False
+
     def update(self):
     #Updates the passing time
         if self.active and not self.completed:
@@ -20,14 +22,44 @@ class Order:
             #Check whether the order has expired
             if self.elapsed_time >= self.time_limit * FPS:
                 self.active = False
+
     def complete(self):
     #Marks the order as completed if it has been completed
         if self.active:
             self.completed = True
             self.active = False
-    def get_remaining_time(self):
-        #Gives the remaining time for the order
-        return max(0, self.time_limit - self.elapsed_time / FPS)
+
+    @property
+    def remaining_time(self):
+        #Gives the remaining time in seconds for the order
+        return max(0, int(self.time_limit - self.elapsed_time / FPS))
+
+    @property
     def has_expired(self):
-        # Returns True if the order has run out of time
+        #Returns true when the order runs out of time
         return not self.active and not self.completed
+
+    def draw(self, x, y):
+        #Draws a single order ticker on the service board
+        TRANSPARENT_COLOR = 11
+        #Ticket background
+        pyxel.rect(x, y, 24, 28, 7)
+        pyxel.rectb(x, y, 24, 28, 0)
+        #Finished dish icon
+        if self.recipe.name in SPRITES:
+            u, v = SPRITES[self.recipe.name]
+            pyxel.blt(x + 4, y + 1, 0, u, v, SPRITE_WIDTH, SPRITE_HEIGHT, TRANSPARENT_COLOR)
+        #Ingredients icons
+        for idx, ing_key in enumerate(self.recipe.ingredients[:3]):
+            base_name = ing_key.split("_")[0]
+            sprite_key = f"{base_name}_whole"
+            if sprite_key in SPRITES:
+                iu, iv = SPRITES[sprite_key]
+                pyxel.blt(x + 1 + idx * 7, y + 14, 0, iu + 4, iv + 4, 7, 7, TRANSPARENT_COLOR)
+        #Remaining seconds counter (red when < 10s)
+        sec = self.remaining_time
+        if sec <= 10:
+            color = 8
+        else:
+            color = 0
+        pyxel.text(x + 5, y + 22, f"{sec:02d}s", color)
