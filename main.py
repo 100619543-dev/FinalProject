@@ -1,3 +1,4 @@
+import random
 import pyxel
 from classes.order import Order
 from settings import (
@@ -14,8 +15,15 @@ from settings import (
     SPRITE_HEIGHT,
     SPRITE_WIDTH,
     BOARD_HEIGHT,
+    INITIAL_LEVEL,
+    MAX_ORDERS,
+    MAX_FAILURES,
+    FIRST_ORDER_DELAY,
+    INITIAL_ORDERS_PER_LEVEL,
+    ORDERS_PER_LEVEL_INCREMENT
 )
 from classes.recipe import GAZPACHO, TORTILLA, HUEVOS_ROTOS
+from classes.recipe import RECIPES
 from classes.chef import Chef
 from game.kitchen import Kitchen
 class Game:
@@ -42,6 +50,13 @@ class Game:
         #Basic data structure for  orders.
         self.orders = []
 
+        #Sprint 4: Levels and orders
+        self.level = INITIAL_LEVEL
+        self.orders_spawned = 0
+        self.total_orders = INITIAL_ORDERS_PER_LEVEL
+        self.total_frames = 0
+        self.next_order_frame = FIRST_ORDER_DELAY * FPS
+
         #Counter used to update the timer
         self.frame_counter = 0
         #Start the game
@@ -54,12 +69,42 @@ class Game:
         #Update all active orders
         for order in self.orders:
             order.update()
+        #Count total frames
+        self.total_frames += 1
+
+        #Generate new orders when it is time
+        self.generate_orders()
         # Update the  timer
         if self.remaining_time > 0:
             self.frame_counter += 1
             if self.frame_counter >= FPS:
                 self.remaining_time -= 1
                 self.frame_counter = 0
+
+
+    def generate_orders(self):
+        # Check how many orders are currently active
+        active_orders = [order for order in self.orders if order.active]
+
+        # Check if it is time to generate another order
+        if self.total_frames >= self.next_order_frame:
+            # Do not exceed the maximum number of waiting orders
+            if len(active_orders) < MAX_ORDERS:
+                # Choose a random recipe
+                recipe = random.choice(RECIPES)
+
+                # Create and add the new order
+                new_order = Order(recipe, recipe.time_limit)
+                self.orders.append(new_order)
+
+                # Count the generated order
+                self.orders_spawned += 1
+
+                # Calculate the interval between orders
+                interval = (SERVICE_DURATION * FPS) // self.total_orders
+
+                # Schedule the next order
+                self.next_order_frame = self.total_frames + interval
 
     def draw(self):
     #Draws all game elements

@@ -28,3 +28,6 @@ class Order:
     def get_remaining_time(self):
         #Gives the remaining time for the order
         return max(0, self.time_limit - self.elapsed_time / FPS)
+    def has_expired(self):
+        # Returns True if the order has run out of time
+        return not self.active and not self.completed

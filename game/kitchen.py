@@ -71,7 +71,12 @@ class Kitchen:
                         tile,
                         column * TILE_SIZE,
                         BOARD_HEIGHT + row * TILE_SIZE
+
                     )
+        #Active orders managed by the game
+        self.orders = []
+        #Stores the result of the last delivery
+        self.last_delivery_result = None
 
     def can_move(self, x, y, zone):
         #Checks horizontal screen boundaries.
@@ -137,19 +142,41 @@ class Kitchen:
             return
         kind = station.station_type
         carried = chef.held_item
-        # Allows Chef 2 to take an empty dish from the dish stack.
+        #Chef 1 is the only chef allowed to deliver
+        if kind == "serve_table":
+            if chef.player_id != 1:
+                return
+            #Only a full dish can be delivered
+            if isinstance(carried, Dish) and carried.is_full:
+                #Check whether the dish matches an active order
+                matching_order = None
+                for order in self.orders:
+                    if (
+                            order.active
+                            and carried.finished_recipe == order.recipe.name):
+                        matching_order = order
+                        break
+                if matching_order is not None:
+                    matching_order.complete()
+                    self.last_delivery_result = ("success", matching_order)
+                else:
+                    self.last_delivery_result = ("failure", None)
+                # he delivered dish disappears
+                chef.held_item = None
+            return
+        #Allows Chef 2 to take an empty dish from the dish stack
         if carried is None:
             if kind == "dish_stack" and chef.player_id == 2:
                 chef.held_item = Dish()
-            # Allows a chef to pick up a dish from a station.
+            #Allows a chef to pick up a dish from a station
             elif isinstance(station.item, Dish):
                 chef.held_item = station.item
                 station.item = None
             return
-        # The chefs can only interact with ingredients when carrying a dish.
+        # The chefs can only interact with ingredients when carrying a dish
         if not isinstance(carried, Dish):
             return
-        # Takes a preparation out of the blender or pan using a dish.
+        #Takes a preparation out of the blender or pan using a dish
         if kind in ("blender", "pan") and carried.is_empty:
             if station.item is not None:
                 carried.ingredients = station.item["ingredients"]
@@ -158,7 +185,7 @@ class Kitchen:
                 station.turn_off()
 
             return
-        #Defines the ingredient provided by each drawer.
+        #Defines the ingredient provided by each drawer
         drawer_names = {
             "onion_raw": "onion",
             "egg_raw": "egg",
@@ -167,7 +194,7 @@ class Kitchen:
             "potato_raw": "potato"
         }
 
-        #Adds one raw ingredient to the dish.
+        #Adds one raw ingredient to the dish
         if kind in drawer_names and carried.finished_recipe is None:
 
             carried.add_ingredient(
@@ -175,22 +202,13 @@ class Kitchen:
             )
 
             return
-        #Chops the ingredients that need to be chopped.
+        #Chops the ingredients that need to be chopped
         if kind == "cutting_table" and carried.ingredients:
             for ingredient in carried.ingredients:
                 ingredient.chop()
             return
 
-        # Allows chefs to leave a dish or transfer ingredients to another dish on a worktop/exchange.
-        if kind in ("worktop", "exchange"):
-            if station.item is None:
-                station.item = carried
-                chef.held_item = None
-            elif isinstance(station.item, Dish) and carried.is_full:
-                carried.empty_into(station.item)
-            return
-
-        # Allows chefs to leave a dish or transfer ingredients to another dish on a worktop/exchange.
+        #Allows chefs to leave a dish or transfer ingredients to another dish on a worktop/exchange
         if kind in ("worktop", "exchange"):
             if station.item is None:
                 station.item = carried
@@ -204,7 +222,7 @@ class Kitchen:
             carried.clear()
             return
 
-        # Processes the ingredients using the blender or the pan.
+        #Processes the ingredients using the blender or the pan
         if kind in ("blender", "pan") and carried.ingredients:
             if station.item is None:
                 recipe = find_recipe(carried.ingredients, kind)
