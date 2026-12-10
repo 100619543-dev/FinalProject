@@ -71,25 +71,25 @@ class Game:
         self.total_frames = 0
         self.frame_counter = 0
         self.next_order_frame = FIRST_ORDER_DELAY * FPS
-        #Reset kitchen and chefs
+        #Resets kitchen and chefs
         self.kitchen.reset()
         self.chef1.x, self.chef1.y, self.chef1.held_item = 96, 64, None
         self.chef2.x, self.chef2.y, self.chef2.held_item = 96, 128, None
         self.state = "playing"
 
     def update(self):
-        #Stop game logic when it's game over
+        #Stops game logic when it's game over
         if self.state == "game_over":
             return
-        #Allow starting next service with SPACE or ENTER when timer ends
+        #Allows starting next service with space or enter key when the timer ends
         if self.state == "level_end":
             if pyxel.btnp(pyxel.KEY_RETURN) or pyxel.btnp(pyxel.KEY_SPACE):
                 self.start_next_level()
             return
-        #Update both chefs
+        #Updates both chefs
         self.chef1.update(self.kitchen)
         self.chef2.update(self.kitchen)
-        #Handle delivery feedback from Kitchen
+        #Handles delivery feedback from Kitchen
         if self.kitchen.last_delivery_result is not None:
             status, order = self.kitchen.last_delivery_result
             if status == "success" and order is not None:
