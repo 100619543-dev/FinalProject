@@ -46,9 +46,11 @@ class Game:
         self.chef2 = Chef(2, 96, 128, "lower")
         #Initialize game info.
         self.score = INITIAL_SCORE
+        self.level_start_score = self.score
+        self.stars = 1
         self.failures = INITIAL_FAILURES
         self.remaining_time = SERVICE_DURATION
-        self.state = "playing"
+        self.state = "start"
         #Structure for  orders.
         self.orders = self.kitchen.orders
 
@@ -65,10 +67,13 @@ class Game:
 
     def start_next_level(self):
         #Advances to the next level keeping score and failures
-        self.level += 1
+        if self.level > 0:
+            self.level += 1
         self.total_orders += ORDERS_PER_LEVEL_INCREMENT
         self.orders_spawned = 0
         self.remaining_time = SERVICE_DURATION
+        self.level_start_score = self.score
+        self.stars = 1
         self.total_frames = 0
         self.frame_counter = 0
         self.next_order_frame = FIRST_ORDER_DELAY * FPS
@@ -79,6 +84,11 @@ class Game:
         self.state = "playing"
 
     def update(self):
+        # Start screen
+        if self.state == "start":
+            if pyxel.btnp(pyxel.KEY_RETURN):
+                self.state = "playing"
+            return
         #Stops game logic when it's game over
         if self.state == "game_over":
             return
@@ -109,10 +119,11 @@ class Game:
                 self.failures += 1
                 self.score = max(0, self.score - order.recipe.penalty)
                 #Play sound
-                pyxel.play(2,2)
+                pyxel.play(3,2)
                 self.orders.remove(order)
         #Checks the game over condition (3 failures)
         if self.failures >= MAX_FAILURES:
+            self.calculate_stars()
             self.state = "game_over"
             return
         #Counts total frames and generate orders
@@ -127,9 +138,21 @@ class Game:
         #Check end of service when timer reaches 0
         if self.remaining_time <= 0:
             self.orders.clear()
+            self.calculate_stars()
             self.state = "level_end"
 
-
+    def calculate_stars(self):
+        #Calculate points earned during this level
+        level_score = self.score - self.level_start_score
+        #Maximum possible score for this level
+        max_score = self.total_orders * 12
+        #Calculate stars
+        if level_score >= max_score * 0.85:
+            self.stars = 3
+        elif level_score >= max_score * 0.60:
+            self.stars = 2
+        else:
+            self.stars = 1
     def generate_orders(self):
         #Only spawns up to total_orders for the current level
         if self.orders_spawned >= self.total_orders:
@@ -149,7 +172,12 @@ class Game:
                 self.next_order_frame = self.total_frames + 1
 
     def draw(self):
-    #Draws all game elements
+        if self.state == "start":
+            pyxel.cls(0)
+            pyxel.text(65, 45, "SERVICE RUSH", 7)
+            pyxel.text(49, 75, "PRESS ENTER TO START", 10)
+            return
+        #Draws all game elements
         #Clear the screen
         pyxel.cls(0)
         #Draw the kitchen
@@ -165,13 +193,21 @@ class Game:
             pyxel.rectb(36, 72, 120, 32, 8)
             pyxel.text(78, 80, "GAME OVER", 8)
             pyxel.text(56, 92, f"FINAL SCORE: {self.score}", 7)
-        elif self.state == "level_end":
-            pyxel.rect(26, 68, 140, 40, 0)
-            pyxel.rectb(26, 68, 140, 40, 10)
-            pyxel.text(58, 75, f"LEVEL {self.level} COMPLETED", 10)
-            pyxel.text(74, 86, f"SCORE: {self.score}", 7)
-            pyxel.text(42, 97, "PRESS SPACE FOR NEXT LEVEL", 6)
 
+        elif self.state == "level_end":
+            pyxel.cls(0)
+            pyxel.text(65, 25, "SERVICE COMPLETE!", 10)
+            #Show the three stars
+            for i in range(3):
+                star_sprite = SPRITES["level_star"] if i < self.stars else SPRITES["empty_star"]
+                pyxel.blt(
+                    72 + i * 16, 45, 0,
+                    star_sprite[0], star_sprite[1],
+                    SPRITE_WIDTH, SPRITE_HEIGHT,
+                    11)
+            pyxel.text(75, 75, f"LEVEL: {self.level}", 7)
+            pyxel.text(75, 88, f"SCORE: {self.score}", 7)
+            pyxel.text(42, 115, "SPACE: NEXT LEVEL", 10)
     def draw_service_board(self):
         TRANSPARENT_COLOR = 11
         pyxel.rect(0, 0, SCREEN_WIDTH, 32, 1)

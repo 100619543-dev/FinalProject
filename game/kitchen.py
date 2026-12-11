@@ -169,7 +169,7 @@ class Kitchen:
                     matching_order.complete()
                     self.last_delivery_result = ("success", matching_order)
                     #Play sound
-                    pyxel.play(1,1)
+                    pyxel.play(3,1)
                 else:
                     self.last_delivery_result = ("failure", None)
                 # he delivered dish disappears
@@ -219,7 +219,7 @@ class Kitchen:
                 ingredient.chop()
 
             #Chopping Sound
-            pyxel.play(0,0)
+            pyxel.play(2,0)
             return
 
         #Allows chefs to leave a dish or transfer ingredients to another dish on a worktop/exchange
