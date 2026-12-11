@@ -39,6 +39,7 @@ class Game:
         )
         #Load sprites
         pyxel.load(ASSET_PATH)
+        pyxel.playm(0,loop=True)
         #Create the kitchen and the chefs
         self.kitchen = Kitchen()
         self.chef1 = Chef(1, 96, 64, "upper")
@@ -107,6 +108,8 @@ class Game:
                 order.penalized = True
                 self.failures += 1
                 self.score = max(0, self.score - order.recipe.penalty)
+                #Play sound
+                pyxel.play(2,2)
                 self.orders.remove(order)
         #Checks the game over condition (3 failures)
         if self.failures >= MAX_FAILURES:

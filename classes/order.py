@@ -40,22 +40,30 @@ class Order:
         return not self.active and not self.completed
 
     def draw(self, x, y):
-        #Draws a single order ticker on the service board
+        #Draws a single order ticket on the service board
         TRANSPARENT_COLOR = 11
         #Ticket background
         pyxel.rect(x, y, 24, 28, 7)
         pyxel.rectb(x, y, 24, 28, 0)
-        #Finished dish icon
+        # Finished dish icon
         if self.recipe.name in SPRITES:
             u, v = SPRITES[self.recipe.name]
-            pyxel.blt(x + 4, y + 1, 0, u, v, SPRITE_WIDTH, SPRITE_HEIGHT, TRANSPARENT_COLOR)
-        #Ingredients icons
+            pyxel.blt(
+                x + 7, y + 1, 0,
+                u + 3, v + 3,
+                10, 10,
+                TRANSPARENT_COLOR)
+        # Ingredients icons
         for idx, ing_key in enumerate(self.recipe.ingredients[:3]):
             base_name = ing_key.split("_")[0]
             sprite_key = f"{base_name}_whole"
             if sprite_key in SPRITES:
                 iu, iv = SPRITES[sprite_key]
-                pyxel.blt(x + 1 + idx * 7, y + 14, 0, iu + 4, iv + 4, 7, 7, TRANSPARENT_COLOR)
+                pyxel.blt(
+                    x + 2 + idx * 7, y + 12, 0,
+                    iu + 5, iv + 5,
+                    6, 6,
+                    TRANSPARENT_COLOR)
         #Remaining seconds counter (red when < 10s)
         sec = self.remaining_time
         if sec <= 10:
